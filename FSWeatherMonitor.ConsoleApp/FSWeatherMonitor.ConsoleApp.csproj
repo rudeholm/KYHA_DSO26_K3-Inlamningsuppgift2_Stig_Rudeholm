@@ -28,4 +28,10 @@
     <ProjectReference Include="..\FSWeatherMonitor.Data\FSWeatherMonitor.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Data\weather_data.csv">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
