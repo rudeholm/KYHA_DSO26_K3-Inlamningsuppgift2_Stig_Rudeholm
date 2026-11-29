@@ -1,4 +1,5 @@
-﻿using FSWeatherMonitor.Core.Constants;
+﻿using FSWeatherMonitor.ConsoleApp;
+using FSWeatherMonitor.Core.Constants;
 using FSWeatherMonitor.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,114 +16,82 @@ var options = new DbContextOptionsBuilder<FSWeatherMonitorDbContext>()
 
 using var _db = new FSWeatherMonitorDbContext(options);
 
-
 var state = AppState.MainMenu;
 
 var mainMenuOptions = new Dictionary<AppState, string>(){
     { AppState.ImportData, "Import Data" },
-    { AppState.FetchData, "Fetch Data" },
+    { AppState.FetchData, "Fetch Data from API" },
     { AppState.ViewStats, "View Statistics" },
-    { AppState.ViewLog, "View Log" },
     { AppState.Exit, "Exit Program" },
 };
 
-
-var layout = new Layout("Root");
-layout.SplitColumns(
-        new Layout("Left"),
-        new Layout("Center").Size(100),
-        new Layout("Right")
-    );
-layout["Left"].Update(new Panel("").NoBorder());
-layout["Right"].Update(new Panel("").NoBorder());
+var layout = UI.BuildLayout();
 
 
 AnsiConsole.Live(layout)
     .Start(ctx =>
     {
-        var current = 0;
+        int current = 0;
+        string content = "";
+        Panel panel;
 
         do
         {
-            var menuString = BuildMenuString(mainMenuOptions, current);
-
-            var panel = new Panel(
-                Align.Center(
-                    new Panel(
-                        new Padder(
-                            new Markup(menuString),
-                            new Padding(4, 2)
-                        )
-                    )
-                    { Width = 40, Height = 12 }
-                    .NoBorder()
-                )
-            ).NoBorder();
+            if (state == AppState.MainMenu)
+            {
+                panel = UI.BuildMenuPanel(mainMenuOptions, current);
+            }
+            else
+            {
+                panel = UI.PanelBuilder(new Markup(content), 80, 25);
+            }
 
             layout["Center"].Update(panel);
 
             ctx.Refresh();
 
+
             ConsoleKeyInfo keypress;
             keypress = Console.ReadKey(true);
 
-            if (keypress.Key == ConsoleKey.Enter)
+            if (state == AppState.Report)
             {
-                state = mainMenuOptions.ElementAt(current).Key;
-                break;
+                state = AppState.MainMenu;
+                continue;
             }
-            else
-                current = HandleMenuInput(keypress, mainMenuOptions.Count, current);
+
+            if (state == AppState.MainMenu)
+            {
+
+                if (keypress.Key == ConsoleKey.Enter)
+                {
+                    state = mainMenuOptions.ElementAt(current).Key;
+                }
+                else
+                    current = InputHandler.HandleMenuInput(keypress, mainMenuOptions.Count, current);
+            }
+
+            if (state == AppState.Exit)
+            {
+                Console.Clear();
+                Environment.Exit(0);
+            }
+            else if (state == AppState.ImportData)
+            {
+                var dataImporter = new CSVDataImporter(_db);
+                var (results, errors) = dataImporter.ImportFromFileCSV("Data\\weather_data.csv");
+
+                content = "";
+                foreach (var result in results)
+                {
+                    content += $"[Yellow]{result}[/]\n";
+                }
+
+                state = AppState.Report;
+            }
 
         }
         while (true);
-        
+
     });
 
-if (state == AppState.Exit)
-    Environment.Exit(0);
-else if (state == AppState.ImportData)
-{
-    var dataImporter = new CSVDataImporter(_db);
-    var (results, errors) = dataImporter.ImportFromFileCSV("Data\\weather_data.csv");
-
-    foreach (var er in errors)
-    {
-        Console.WriteLine(er);
-    }
-
-    foreach (var result in results)
-    {
-        Console.WriteLine(result);
-    }
-}
-
-string BuildMenuString(Dictionary<AppState, string> mainMenuOptions, int current, char cursor = '\u27A4')
-{
-    var menuString = "";
-    for (int i = 0; i < mainMenuOptions.Count; i++)
-    {
-        if (i == current)
-            menuString += $"[White]{cursor}  {mainMenuOptions.ElementAt(i).Value} [/]\n";
-        else
-            menuString += $"[Green]   {mainMenuOptions.ElementAt(i).Value} [/]\n";
-    }
-    return menuString;
-}
-
-int HandleMenuInput(ConsoleKeyInfo keypress, int limit, int current)
-{
-    switch (keypress.Key)
-    {
-        case ConsoleKey.UpArrow:
-            current = Math.Max(0, --current);
-            break;
-        case ConsoleKey.DownArrow:
-            current = Math.Min(++current, limit - 1);
-            break;
-        default:
-            break;
-    }
-
-    return current;
-}
