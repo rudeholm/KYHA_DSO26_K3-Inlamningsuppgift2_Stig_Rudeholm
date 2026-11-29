@@ -28,18 +28,13 @@ var mainMenuOptions = new Dictionary<AppState, string>(){
 
 
 var layout = new Layout("Root");
-
 layout.SplitColumns(
         new Layout("Left"),
         new Layout("Center").Size(100),
         new Layout("Right")
     );
-
 layout["Left"].Update(new Panel("").NoBorder());
 layout["Right"].Update(new Panel("").NoBorder());
-
-
-
 
 
 AnsiConsole.Live(layout)
@@ -74,15 +69,33 @@ AnsiConsole.Live(layout)
             if (keypress.Key == ConsoleKey.Enter)
             {
                 state = mainMenuOptions.ElementAt(current).Key;
+                break;
             }
             else
                 current = HandleMenuInput(keypress, mainMenuOptions.Count, current);
 
-            if (state == AppState.Exit)
-                break;
         }
         while (true);
+        
     });
+
+if (state == AppState.Exit)
+    Environment.Exit(0);
+else if (state == AppState.ImportData)
+{
+    var dataImporter = new CSVDataImporter(_db);
+    var (results, errors) = dataImporter.ImportFromFileCSV("Data\\weather_data.csv");
+
+    foreach (var er in errors)
+    {
+        Console.WriteLine(er);
+    }
+
+    foreach (var result in results)
+    {
+        Console.WriteLine(result);
+    }
+}
 
 string BuildMenuString(Dictionary<AppState, string> mainMenuOptions, int current, char cursor = '\u27A4')
 {
