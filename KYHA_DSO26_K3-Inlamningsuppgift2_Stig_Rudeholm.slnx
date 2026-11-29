@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="KYHA_DSO26_K3-Inlamningsuppgift2_Stig_Rudeholm/KYHA_DSO26_K3-Inlamningsuppgift2_Stig_Rudeholm.csproj" />
+  <Project Path="FSWeatherMonitor.Core/FSWeatherMonitor.Core.csproj" />
+  <Project Path="FSWeatherMonitor.Data/FSWeatherMonitor.Data.csproj" />
+  <Project Path="KYHA_DSO26_K3-Inlamningsuppgift2_Stig_Rudeholm/FSWeatherMonitor.ConsoleApp.csproj" />
 </Solution>

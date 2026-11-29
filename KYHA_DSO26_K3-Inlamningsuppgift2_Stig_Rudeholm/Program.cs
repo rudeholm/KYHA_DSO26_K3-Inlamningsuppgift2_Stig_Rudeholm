@@ -1,4 +1,4 @@
-﻿namespace KYHA_DSO26_K3_Inlamningsuppgift2_Stig_Rudeholm
+﻿namespace FSWeatherMonitor.ConsoleApp
 {
     internal class Program
     {
