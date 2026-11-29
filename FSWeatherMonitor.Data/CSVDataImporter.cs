@@ -117,14 +117,15 @@ public class CSVDataImporter(FSWeatherMonitorDbContext _db)
             });
         }
 
-        //_db.WeatherDataPoints.AddRange(validDataPoints);
-        //_db.SaveChanges();
+        _db.WeatherDataPoints.AddRange(validDataPoints);
+        _db.SaveChanges();
 
         results.Add($"Number of valid rows imported: {validDataPoints.Count}");
         results.Add($"Number of invalid rows: {badData.Count}");
         results.Add($"Number of duplicate rows not imported: {duplicates.Count}");
 
         File.WriteAllLines("bad_data.log", badData);
+        File.WriteAllLines("errors.log", errors);
 
         return (results, errors);
     }
