@@ -1,6 +1,7 @@
 ﻿using FSWeatherMonitor.ConsoleApp;
 using FSWeatherMonitor.Core.Constants;
 using FSWeatherMonitor.Data;
+using FSWeatherMonitor.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Spectre.Console;
@@ -20,16 +21,15 @@ var state = AppState.MainMenu;
 
 var mainMenuOptions = new Dictionary<AppState, string>(){
     { AppState.ImportData, "Import Data" },
-    { AppState.FetchData, "Fetch Data from API" },
+    { AppState.FetchWeatherData, "Fetch Weather from API" },
     { AppState.ViewStats, "View Statistics" },
     { AppState.Exit, "Exit Program" },
 };
 
 var layout = UI.BuildLayout();
 
-
-AnsiConsole.Live(layout)
-    .Start(ctx =>
+await AnsiConsole.Live(layout)
+    .StartAsync(async ctx =>
     {
         int current = 0;
         string content = "";
@@ -79,7 +79,7 @@ AnsiConsole.Live(layout)
             else if (state == AppState.ImportData)
             {
                 var dataImporter = new CSVDataImporter(_db);
-                var (results, errors) = dataImporter.ImportFromFileCSV("Data\\weather_data.csv");
+                var (results, errors) = dataImporter.ImportFromFileCSV("weather_data.csv");
 
                 content = "";
                 foreach (var result in results)
@@ -89,9 +89,22 @@ AnsiConsole.Live(layout)
 
                 state = AppState.Report;
             }
+            else if (state == AppState.FetchWeatherData)
+            {
+                var weatherService = new WeatherService();
+                var currentWeather = await weatherService.GetGavleWeatherAsync();
+                content = "";
+                if (currentWeather is not null)
+                {
+                content += "Current weather in Gävle / Sweden:\n";
+                content += $"Temperature: {currentWeather!.Temperature:F2} °C\n";
+                content += $"Relative Humidity: {currentWeather!.Humidity:F2} %\n";
+                content += $"Time: {currentWeather!.Timestamp}\n";
+                }
+                state = AppState.Report;
+            }
 
         }
         while (true);
 
     });
-

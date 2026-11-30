@@ -1,5 +1,5 @@
 ﻿using FSWeatherMonitor.Core.Constants;
-using FSWeatherMonitor.Core.Models;
+using FSWeatherMonitor.Data.Models;
 using System.Globalization;
 
 namespace FSWeatherMonitor.Data;
