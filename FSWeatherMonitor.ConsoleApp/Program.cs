@@ -2,6 +2,7 @@
 using FSWeatherMonitor.Core.Constants;
 using FSWeatherMonitor.Data;
 using FSWeatherMonitor.Data.Models;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Spectre.Console;
@@ -91,17 +92,49 @@ await AnsiConsole.Live(layout)
             }
             else if (state == AppState.FetchWeatherData)
             {
-                var weatherService = new WeatherService();
-                var currentWeather = await weatherService.GetGavleWeatherAsync();
+                CurrentWeather? currentWeather = null;
+
                 content = "";
+                var weatherService = new WeatherService();
+                try
+                {
+                    currentWeather = await weatherService.GetGavleWeatherAsync();
+                }
+                catch (Exception ex)
+                {
+                    content += "Error - Fetching API data failed.\n";
+                    content += ex.Message;
+                }
                 if (currentWeather is not null)
                 {
-                content += "Current weather in Gävle / Sweden:\n";
-                content += $"Temperature: {currentWeather!.Temperature:F2} °C\n";
-                content += $"Relative Humidity: {currentWeather!.Humidity:F2} %\n";
-                content += $"Time: {currentWeather!.Timestamp}\n";
+                    content += "Current weather in Gävle / Sweden:\n";
+                    content += $"Temperature: {currentWeather!.Temperature:F2} °C\n";
+                    content += $"Relative Humidity: {currentWeather!.Humidity:F2} %\n";
+                    content += $"Time: {currentWeather!.Timestamp}\n";
+
+                    var weatherDataPoint = currentWeather.ToWeatherDataPoint("Gavle_OpenMeteo");
+
+                    try
+                    {
+                        _db.WeatherDataPoints.Add(weatherDataPoint);
+                        _db.SaveChanges();
+                        content += "Data point added to database.";
+                    }
+                    catch (DbUpdateException)
+                    {
+                        content += "(Data point already exists in database.)";
+                    }
+                    catch (Exception ex)
+                    {
+                        content += "Error - Datapoint could not be saved to database:\n";
+                        content += ex.Message;
+                    }
                 }
                 state = AppState.Report;
+            }
+            else if (state == AppState.ViewStats)
+            {
+
             }
 
         }
