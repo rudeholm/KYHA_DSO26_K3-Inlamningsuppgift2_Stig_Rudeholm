@@ -1,4 +1,4 @@
-﻿using FSWeatherMonitor.Core.Models;
+﻿using FSWeatherMonitor.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace FSWeatherMonitor.Data;

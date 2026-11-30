@@ -6,7 +6,7 @@ public enum AppState
     Report,
     ViewLog,
     ViewStats,
-    FetchData,
+    FetchWeatherData,
     ImportData,
     Exit
 }

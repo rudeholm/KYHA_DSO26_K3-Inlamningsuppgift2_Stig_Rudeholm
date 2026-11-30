@@ -1,4 +1,4 @@
-﻿namespace FSWeatherMonitor.Core.Models;
+﻿namespace FSWeatherMonitor.Data.Models;
 
 public class WeatherDataPoint
 {
