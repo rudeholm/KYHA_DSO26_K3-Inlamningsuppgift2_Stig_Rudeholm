@@ -1,4 +1,5 @@
 ﻿using FSWeatherMonitor.ConsoleApp;
+using FSWeatherMonitor.Core;
 using FSWeatherMonitor.Core.Constants;
 using FSWeatherMonitor.Data;
 using FSWeatherMonitor.Data.Models;
@@ -28,6 +29,7 @@ var mainMenuOptions = new Dictionary<AppState, string>(){
 };
 
 var layout = UI.BuildLayout();
+var appLogo = new AppLogo();
 
 await AnsiConsole.Live(layout)
     .StartAsync(async ctx =>
@@ -47,7 +49,25 @@ await AnsiConsole.Live(layout)
                 panel = UI.PanelBuilder(new Markup(content), 80, 25);
             }
 
-            layout["Center"].Update(panel);
+            layout["Top"].Update(
+                new Panel(
+                    new Padder(
+                        Align.Center(
+                            new Rows(
+                                new Markup(
+                                    appLogo.ToMarkupString()
+                                ),
+                                new Markup(
+                                    $"[{Palette.Blue}]Weather Monitor[/]"
+                                )
+                            )
+                        ),
+                        new Padding(0, 2, 0, 0)
+                    )
+                ).NoBorder()
+            );
+
+            layout["Middle"].Update(panel);
 
             ctx.Refresh();
 
