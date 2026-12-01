@@ -1,4 +1,5 @@
-﻿using FSWeatherMonitor.Core.Constants;
+﻿using FSWeatherMonitor.Core;
+using FSWeatherMonitor.Core.Constants;
 using Spectre.Console;
 using Spectre.Console.Rendering;
 
@@ -27,8 +28,17 @@ public static class UI
                 new Layout("Right")
             );
 
+        layout["Center"].SplitRows(
+            new Layout("Top"),
+            new Layout("Middle").Size(25),
+            new Layout("Bottom")
+            );
+
         layout["Left"].Update(new Panel("").NoBorder());
         layout["Right"].Update(new Panel("").NoBorder());
+
+        layout["Top"].Update(new Panel("").NoBorder());
+        layout["Bottom"].Update(new Panel("").NoBorder());
 
         return layout;
     }
@@ -44,7 +54,7 @@ public static class UI
                     )
                 )
                 { Width = width, Height = height }
-                .BorderColor(Color.Yellow3)
+                .BorderColor(Color.FromHex(Palette.Pink))
             )
         ).NoBorder();
 
