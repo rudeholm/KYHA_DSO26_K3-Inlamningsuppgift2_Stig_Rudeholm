@@ -32,7 +32,7 @@ public class CSVDataImporter(FSWeatherMonitorDbContext _db)
 
         for (int i = 1; i < rawLines.Length; i++)
         {
-            var rowNumber = i + 1;
+            var rowNumber = i;
             if (rawLines[i].Contains(','))
             {
                 errors.Add($"Error - Line {rowNumber}: Invalid decimal point");
