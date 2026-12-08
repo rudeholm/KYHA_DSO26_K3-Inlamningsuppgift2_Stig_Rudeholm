@@ -2,11 +2,14 @@
 
 public enum AppState
 {
+    ShowSelector,
+    SelectStation,
     MainMenu,
     Report,
     ViewLog,
     ViewStats,
-    FetchWeatherData,
+    FetchDataAPI,
     ImportData,
+    WeatherStationMenu,
     Exit
 }

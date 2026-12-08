@@ -43,7 +43,7 @@ public static class UI
         return layout;
     }
 
-    public static Panel PanelBuilder(IRenderable content, int width = 40, int height = 16)
+    public static Panel BuildPanel(IRenderable content, int width = 60, int height = 16)
     {
         var panel = new Panel(
             Align.Center(
@@ -54,7 +54,7 @@ public static class UI
                     )
                 )
                 { Width = width, Height = height }
-                .BorderColor(Color.FromHex(Palette.Pink))
+                .BorderColor(Color.FromHex(Palette.DarkGrey))
             )
         ).NoBorder();
 
@@ -72,6 +72,73 @@ public static class UI
         var width = longest + 20;
         var height = menuOptions.Count + 8;
 
-        return PanelBuilder(new Markup(BuildMenuString(menuOptions, current)), width, height);
+        return BuildPanel(new Markup(BuildMenuString(menuOptions, current)), width, height);
+    }
+
+    public static Table BuildStatisticsTable(Dictionary<string, string> stations)
+    {
+        var table = new Table();
+        table.AddColumn("Station Name");
+        foreach (var station in stations)
+        {
+            table.AddRow(station.Value);
+        }
+        return table;
+    }
+
+    public static Panel BuildLogoPanel(AppLogo logo)
+    {
+        return new Panel(
+            new Padder(
+                Align.Center(
+                    new Rows(
+                        new Markup(
+                            logo.ToMarkupString()
+                        ),
+                        new Markup(
+                            $"[{Palette.Blue}]Weather Monitor[/]"
+                        )
+                    )
+                ),
+                new Padding(0, 2, 0, 0)
+            )
+        ).NoBorder();
+    }
+
+    public static Panel BuildSelectorPanel(List<string> options, int current, int pageSize = 10, int offset = 0)
+    {
+        var longest = 0;
+        foreach (var option in options)
+        {
+            longest = Math.Max(longest, option.Length);
+        }
+        var width = longest + 20;
+        var height = Math.Min(options.Count, pageSize) + 8;
+
+        var visibleOptions = options[offset..Math.Min(options.Count, pageSize)];
+
+        return BuildPanel(new Markup(BuildSelectorString(visibleOptions, current)), width, height);
+    }
+    public static string BuildSelectorString(List<string> options, int current, char cursor = '\u27A4')
+    {
+        var selectionString = "";
+        for (int i = 0; i < options.Count; i++)
+        {
+            if (i == current)
+                selectionString += $"[White]{cursor}  {options[i]} [/]\n";
+            else
+                selectionString += $"[Green]   {options[i]} [/]\n";
+        }
+        return selectionString;
+    }
+
+    internal static Panel BuildBottomPanel(string contents)
+    {
+        return new Panel(
+            Align.Center(
+                new Markup(contents)
+            )
+        )
+        .NoBorder();
     }
 }
